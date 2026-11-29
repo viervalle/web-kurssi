@@ -475,3 +475,58 @@ em { color: var(--korostus); font-style: normal; }
     color: #182333;
   }
 }
+
+
+/* Lomakkeen ja saavutettavuuden lisatyylit */
+
+[hidden] {
+  display: none !important;
+}
+
+#kurssi-tila,
+#lomake-tila {
+  min-height: 1.5em;
+}
+
+.field-error {
+  display: block;
+  margin-top: 5px;
+  color: var(--virhe);
+  font-size: 0.9rem;
+}
+
+.invalid {
+  border: 2px solid var(--virhe) !important;
+}
+
+#course-help-popover {
+  max-width: 320px;
+  padding: 16px;
+  border: 1px solid #b9b9b9;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+#course-help-popover::backdrop {
+  background: rgba(0, 0, 0, 0.15);
+}
+
+#popover-button {
+  cursor: pointer;
+}
+
+@media (prefers-color-scheme: dark) {
+  .field-error {
+    color: var(--korostus);
+  }
+
+  .invalid {
+    border-color: var(--korostus) !important;
+  }
+
+  #course-help-popover {
+    background: #243348;
+    color: #f5efe0;
+    border-color: #687b94;
+  }
+}

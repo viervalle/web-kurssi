@@ -1,20 +1,20 @@
 <!DOCTYPE html>
 <html lang="fi">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="description" content="Autokoulu Ajokaista Alajärvellä – B-, A- ja T-ajokorttikurssit. Tutustu alkaviin kursseihin ja ilmoittaudu.">
-        <title>Autokoulu ajokaista | Alajärvi</title>
-        <link rel="stylesheet" href="styles.css">
-        <script src="app.js" defer></script>
-    </head>
-    <body>
-        <header class="site-header">
-            <a class="brand" href="index.html" aria-label="Autokoulu Ajokaista, etusivu">
-                <span class="brand__mark">A</span>
-                <span class="brand__text">AJOKAISTA</span>
-                <small>Autokoulu | Alajärvi</small>
-        </a>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ota yhteyttä Autokoulu Ajokaistaan Alajärvellä.">
+  <title>Yhteystiedot | Autokoulu Ajokaista</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Autokoulu Ajokaista, etusivu">
+      <span class="brand__mark">A</span>
+      <span class="brand__text">AJOKAISTA</span>
+      <small>Autokoulu | Alajärvi</small>
+    </a>
     <button class="menu-toggle" aria-label="Avaa valikko" aria-expanded="false" aria-controls="site-navigation">
       <span class="menu-toggle__bar"></span>
       <span class="menu-toggle__bar"></span>
@@ -24,26 +24,115 @@
       <a href="index.html">Etusivu</a>
       <a href="listing.html">Kurssit</a>
       <a href="about.html">Ajokaistasta</a>
-      <a href="contact.html">Yhteystiedot</a>
+      <a href="contact.html" aria-current="page">Yhteystiedot</a>
     </nav>
-        </header>
-        <main>
-            <section class="page-hero"><p class="eyebrow">Soitellaan</p><h1>Ota yhteyttä.</h1>
-                <p>Kysy kursseista, aloituspäivistä tai ajokortin hankkimisesta. Autamme mielellämme.</p>
-            </section>
-            <section class="contact-layout section-wrap"><div class="contact-card">
-                <p class="eyebrow">AUTOKOULU AJOKAISTA</p>
-                <h2>Yhteystiedot</h2>
-                <div class="contact-detail"><span>PUHELIN</span><a href="tel:0401234567">040 123 4567</a></div>
-                <div class="contact-detail"><span>YHTEYSHENKILÖ</span><strong>Joku Häiskä Jossain</strong></div>
-                <div class="contact-detail"><span>YHTEYSHENKILÖ</span><strong>Joku Toinen Häiskä</strong></div></div>
-                <div class="contact-aside"><div class="contact-symbol">↗</div><h2>Suunnitteletko<br><em>ajokortin hankkimista?</em></h2><p>Tutustu alkaviin kursseihin ja tee ilmoittautumispyyntö verkossa. Vahvistamme kurssipaikan puhelimitse.</p><a class="button button-dark" href="listing.html">Katso kurssit →</a></div>
-            </section>
-        </main>
-        <footer class="site-footer"><a class="brand brand-footer" href="index.html">
-            <span class="brand-mark">A</span><span>AJOKAISTA<small>AUTOKOULU · ALAJÄRVI</small></span></a>
-            <p>Oma kaista. Oma suunta.</p><div class="footer-links"><a href="listing.html">Kurssit</a>
-            <a href="about.html">Ajokaistasta</a><a href="contact.html">Yhteystiedot</a></div>
-            <small>© <span data-year=""></span> Autokoulu Ajokaista</small></footer>
-    </body>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <p class="eyebrow">SOITELLAAN</p>
+      <h1>Ota yhteyttä.</h1>
+      <p>Kysy kursseista, aloituspäivistä tai ajokortin hankkimisesta. Autamme mielellämme.</p>
+    </section>
+
+    <section class="contact-layout section-wrap">
+      <div class="contact-card">
+        <p class="eyebrow">AUTOKOULU AJOKAISTA</p>
+        <h2>Yhteystiedot</h2>
+        <div class="contact-detail"><span>PUHELIN</span><a href="tel:0401234567">040 123 4567</a></div>
+        <div class="contact-detail"><span>YHTEYSHENKILÖ</span><strong>Joku Häiskä Jossain</strong></div>
+        <div class="contact-detail"><span>YHTEYSHENKILÖ</span><strong>Joku Toinen Häiskä</strong></div>
+      </div>
+
+      <div class="contact-aside">
+        <div class="contact-symbol">↗</div>
+        <h2>Suunnitteletko<br><em>ajokortin hankkimista?</em></h2>
+        <p>Tutustu alkaviin kursseihin ja lähetä yhteydenottopyyntö.</p>
+        <a class="button button-dark" href="listing.html">Katso kurssit →</a>
+      </div>
+    </section>
+
+    <section id="lomake" class="section-wrap">
+      <h2>Yhteydenotto ja kurssikysely</h2>
+      <form id="lomake-form" novalidate>
+        <div class="field">
+          <label for="nimi">Nimi</label>
+          <input type="text" id="nimi" name="nimi" autocomplete="name" required>
+        </div>
+
+        <div class="field">
+          <label for="syntymapaiva">Syntymäaika</label>
+          <input type="text" id="syntymapaiva" name="syntymapaiva" placeholder="pp.kk.vvvv" required>
+        </div>
+
+        <div class="field">
+          <label for="puhelin">Puhelin</label>
+          <input type="tel" id="puhelin" name="puhelin" autocomplete="tel" required>
+        </div>
+
+        <div class="field">
+          <label for="osoite">Osoite</label>
+          <input type="text" id="osoite" name="osoite" autocomplete="street-address" required>
+        </div>
+
+        <div class="field">
+          <label for="sahkoposti">Sähköposti</label>
+          <input type="email" id="sahkoposti" name="sahkoposti" autocomplete="email" required>
+        </div>
+
+        <div class="field">
+          <label for="aiemmat-ajokortit">Aiemmat ajokortit</label>
+          <input type="text" id="aiemmat-ajokortit" name="aiemmat-ajokortit">
+        </div>
+
+        <div class="field">
+          <label for="kurssi">Kurssi</label>
+          <select id="kurssi" name="kurssi" required>
+            <option value="">Valitse kurssi</option>
+            <option value="B">B-ajokortti (henkilöauto)</option>
+            <option value="A">A-ajokortti (moottoripyörä)</option>
+            <option value="T">T-ajokortti (traktori)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="opetuskieli">Opetuskieli</label>
+          <select id="opetuskieli" name="opetuskieli">
+            <option value="">Valitse kieli</option>
+            <option value="fi">Suomi</option>
+            <option value="sv">Ruotsi</option>
+            <option value="en">Englanti</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="huoltaja">Huoltajan tiedot alle 18-vuotiaalle</label>
+          <input type="text" id="huoltaja" name="huoltaja">
+        </div>
+
+        <div class="field">
+          <label for="viesti">Viesti</label>
+          <textarea id="viesti" name="viesti"></textarea>
+        </div>
+
+        <div class="field">
+          <label class="check-row" for="privacy-consent">
+            <input type="checkbox" id="privacy-consent" name="privacy-consent" required>
+            <span>Olen lukenut tietosuojatiedot ja hyväksyn, että tietojani käytetään tämän yhteydenoton käsittelyyn.</span>
+          </label>
+        </div>
+
+        <button type="submit" class="button button-dark">lähetä tiedot</button>
+      </form>
+      <p id="lomake-tila" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand brand-footer" href="index.html"><span class="brand-mark">A</span><span>AJOKAISTA<small>AUTOKOULU · ALAJÄRVI</small></span></a>
+    <p>Oma kaista. Oma suunta.</p>
+    <div class="footer-links"><a href="listing.html">Kurssit</a><a href="about.html">Ajokaistasta</a><a href="contact.html">Yhteystiedot</a></div>
+    <small>© <span data-year=""></span> Autokoulu Ajokaista</small>
+  </footer>
+</body>
 </html>

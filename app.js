@@ -1,371 +1,273 @@
-// Ajokaistan JavaScript
 
-document.addEventListener("DOMContentLoaded", function () {
+// API:n osoite ja asiakasnumero
+const API = "https://vectorsigma.org/briefer/api/v1";
+const CUSTOMER = 9;
 
-  // MOBIILIVALIKKO
-
-  const menuButton = document.querySelector(".menu-toggle");
-  const navigation = document.querySelector("#site-navigation");
-
-  if (menuButton && navigation) {
-    menuButton.addEventListener("click", function () {
-      const open = menuButton.getAttribute("aria-expanded") === "true";
-
-      menuButton.setAttribute("aria-expanded", String(!open));
-      navigation.classList.toggle("is-open", !open);
-    });
-  }
+// Odotetaan, että HTML-sivu on latautunut
+document.addEventListener("DOMContentLoaded", () => {
+    lataaKurssit();
+    lataaAsiakastiedot();
+    kasitteleKurssihaku();
+    kasitteleLomake();
+    kasittelePopover();
+});
 
 
-  // ALATUNNISTEEN VUOSILUKU
+// 1. HAETAAN TIETOA API:STA
 
-  document.querySelectorAll("[data-year]").forEach(function (element) {
-    element.textContent = new Date().getFullYear();
-  });
+async function haeData(osoite) {
+    const vastaus = await fetch(osoite);
 
-
-  // KURSSIEN HAKU JA SUODATUS
-
-  const search = document.querySelector("#Kurssi-haku");
-  const filter = document.querySelector("#Kurssi-suodatus");
-  const groups = document.querySelectorAll(".course-group");
-
-  let status = document.querySelector("#kurssi-tila");
-
-  // Luodaan tilateksti, jos sitä ei löydy HTML-tiedostosta.
-  if (!status && groups.length > 0 && filter) {
-    status = document.createElement("p");
-    status.id = "kurssi-tila";
-    status.setAttribute("role", "status");
-    filter.parentElement.appendChild(status);
-  }
-
-  // Suodatetaan kursseja hakusanan ja ajokorttiluokan mukaan.
-  function filterCourses() {
-    if (!search || !filter) return;
-
-    const word = search.value.toLowerCase().trim();
-    const type = filter.value.toLowerCase();
-
-    let count = 0;
-
-    groups.forEach(function (group) {
-      const text = group.textContent.toLowerCase();
-      const groupType = group.id.charAt(0);
-
-      const matchesWord = text.includes(word);
-      const matchesType = type === "kaikki" || type === groupType;
-
-      group.hidden = !(matchesWord && matchesType);
-
-      if (!group.hidden) {
-        count++;
-      }
-    });
-
-    if (status) {
-      if (count > 0) {
-        status.textContent = "Näytetään " + count + " kurssia.";
-      } else {
-        status.textContent = "Hakua vastaavia kursseja ei löytynyt.";
-      }
+    // Jos palvelin pyytää odottamaan
+    if (vastaus.status === 429) {
+        throw new Error("Palvelin on ruuhkainen. Yritä myöhemmin uudelleen.");
     }
-  }
 
-  if (search && filter) {
-    search.addEventListener("input", filterCourses);
-    filter.addEventListener("change", filterCourses);
+    if (!vastaus.ok) {
+        throw new Error("Tietojen hakeminen epäonnistui.");
+    }
 
-    filterCourses();
-  }
-
-
-  // API-ASETUKSET
-
-  const API = "https://vectorsigma.org/briefer/api/v1";
-  const CUSTOMER = 10;
+    return await vastaus.json();
+}
 
 
-  // TIETOJEN HAKEMINEN
+// 2. HAETAAN JA NÄYTETÄÄN KURSSIT
 
-  // Jos palvelu palauttaa virheen 429, odotetaan ja yritetään uudelleen.
-  async function getData(url) {
+let offset = 0;
+const sivunKoko = 20;
 
-    for (let attempt = 0; attempt < 3; attempt++) {
+async function lataaKurssit() {
+    const tila = document.querySelector("#kurssi-tila");
+    const painike = document.querySelector("#lisaa-kursseja");
 
-      const response = await fetch(url);
+    if (tila) tila.textContent = "Ladataan kursseja...";
 
-      if (response.status === 429) {
+    try {
+        const osoite = `${API}/items?customer=${CUSTOMER}&limit=${sivunKoko}&offset=${offset}`;
+        const data = await haeData(osoite);
 
-        if (attempt === 2) {
-          throw new Error(
-            "Palvelu on ruuhkautunut. Yritä myöhemmin uudelleen."
-          );
-        }
+        // API voi palauttaa kurssit eri rakenteissa
+        const kurssit = Array.isArray(data)
+            ? data
+            : data.items || data.data || [];
 
-        await new Promise(function (resolve) {
-          setTimeout(resolve, 2000);
+        kurssit.forEach(kurssi => {
+            naytaKurssi(kurssi);
         });
 
-      } else if (!response.ok) {
+        offset += kurssit.length;
 
-        throw new Error("Tietojen hakeminen epäonnistui.");
+        if (tila) {
+            tila.textContent = kurssit.length
+                ? "Kurssit ladattu."
+                : "Kursseja ei löytynyt.";
+        }
 
-      } else {
+        // Piilotetaan painike, jos lisää kursseja ei ole
+        if (painike && kurssit.length < sivunKoko) {
+            painike.hidden = true;
+        }
 
-        return await response.json();
-
-      }
+    } catch (virhe) {
+        if (tila) tila.textContent = virhe.message;
     }
-  }
-  // TUOTTEIDEN LISTA
-
-  function getItems(data) {
-
-    if (Array.isArray(data)) {
-      return data;
-    }
-
-    if (data && Array.isArray(data.items)) {
-      return data.items;
-    }
-
-    if (data && Array.isArray(data.data)) {
-      return data.data;
-    }
-
-    return [];
-  }
-
-  // AJOKORTTILUOKAN TUNNISTAMINEN
-
-  function getClass(item) {
-
-    const text = (
-      (item.name || "") + " " +
-      (item.title || "") + " " +
-      (item.category || "") + " " +
-      (item.code || "")
-    ).toUpperCase();
-
-    if (text.includes("B")) {
-      return "b";
-    }
-
-    if (text.includes("A")) {
-      return "a";
-    }
-
-    if (text.includes("T")) {
-      return "t";
-    }
-
-    return "";
-  }
+}
 
 
-  // KURSSIN LISÄÄMINEN SIVULLE
+// Yhden kurssin lisääminen sivulle
+function naytaKurssi(kurssi) {
+    const nimi = kurssi.name || kurssi.title || "Ajokorttikurssi";
+    const kuvaus = kurssi.description || "";
+    const hinta = kurssi.price || "";
 
-  function addCourse(item) {
+    const teksti = `${nimi} ${kurssi.category || ""}`;
+    const kirjain = teksti.match(/\b(A|B|T)\b/i);
+    const luokka = kirjain ? kirjain[0].toLowerCase() : "b";
 
-    const licenseClass = getClass(item);
-    const group = document.querySelector("#" + licenseClass + "-kurssi");
+    const ryhma = document.querySelector(`#${luokka}-kurssi`);
 
-    if (!group) {
-      return;
-    }
+    if (!ryhma) return;
 
-    const row = document.createElement("article");
-    row.className = "course-row api-course";
+    const kortti = document.createElement("article");
+    kortti.className = "course-card";
 
-    const name = document.createElement("strong");
-    name.textContent = item.name || item.title || "Ajokorttikurssi";
+    const otsikko = document.createElement("h3");
+    otsikko.textContent = nimi;
 
-    row.appendChild(name);
+    const kuvausTeksti = document.createElement("p");
+    kuvausTeksti.textContent = kuvaus;
 
-    if (item.description) {
-      const description = document.createElement("p");
-      description.textContent = item.description;
-      row.appendChild(description);
-    }
+    const hintaTeksti = document.createElement("p");
+    hintaTeksti.textContent = hinta ? `Hinta: ${hinta} €` : "";
 
-    if (item.price !== undefined && item.price !== null) {
-      const price = document.createElement("p");
-      price.textContent = "Hinta: " + item.price + " €";
-      row.appendChild(price);
-    }
-
-    group.appendChild(row);
-  }
+    kortti.append(otsikko, kuvausTeksti, hintaTeksti);
+    ryhma.appendChild(kortti);
+}
 
 
-  // KURSSIEN LATAAMINEN SIVU KERRALLAAN
+// Lisää kursseja -painike
+const lisaaPainike = document.querySelector("#lisaa-kursseja");
 
-  let offset = 0;
-  const pageSize = 20;
+if (lisaaPainike) {
+    lisaaPainike.addEventListener("click", lataaKurssit);
+}
 
-  let moreButton = null;
 
-  async function loadCourses() {
+// 3. HAETAAN ASIAKKAAN TIEDOT
 
-    const section = document.querySelector(".course-section");
-
-    if (!section) {
-      return;
-    }
-
-    // Luodaan Näytä lisää -painike.
-    if (!moreButton) {
-
-      moreButton = document.createElement("button");
-      moreButton.type = "button";
-      moreButton.className = "button button-dark";
-      moreButton.textContent = "Näytä lisää kursseja";
-      moreButton.hidden = true;
-
-      moreButton.addEventListener("click", loadCourses);
-
-      section.appendChild(moreButton);
-    }
-
-    if (status) {
-      status.textContent = "Ladataan kursseja...";
-    }
-
-    moreButton.disabled = true;
-
+async function lataaAsiakastiedot() {
     try {
+        const osoite = `${API}/customer?customer=${CUSTOMER}&lang=fi`;
+        const data = await haeData(osoite);
 
-      const url = API + "/items?customer=" + CUSTOMER +
-        "&limit=" + pageSize + "&offset=" + offset;
+        const tiedot = data.customer || data;
+        const paikka = document.querySelector("#customer-info");
 
-      const data = await getData(url);
-      const items = getItems(data);
-
-      if (items.length === 0 && offset === 0) {
-
-        if (status) {
-          status.textContent = "Kursseja ei löytynyt.";
+        if (paikka) {
+            paikka.textContent =
+                tiedot.opening_hours || tiedot.hours || "";
         }
 
-        moreButton.hidden = true;
-        return;
-      }
+    } catch (virhe) {
+        const paikka = document.querySelector("#customer-info");
 
-      // Lisätään haetut kurssit sivulle.
-      items.forEach(addCourse);
-
-      offset += items.length;
-
-      // Näytetään painike, jos seuraava sivu voi sisältää kursseja.
-      moreButton.hidden = items.length < pageSize;
-
-      if (status) {
-
-        if (items.length > 0) {
-          status.textContent = "Kursseja ladattu: " + offset + ".";
-        } else {
-          status.textContent = "Kaikki kurssit on ladattu.";
-        }
-      }
-
-    } catch (error) {
-
-      if (status) {
-        status.textContent = error.message;
-      }
-
-      moreButton.hidden = false;
-
-    } finally {
-
-      moreButton.disabled = false;
-
+        if (paikka) paikka.textContent = virhe.message;
     }
-  }
+}
 
 
-  // AUTOKOULUN TIETOJEN LATAAMINEN
+// 4. KURSSIEN HAKU JA SUODATUS
 
-  async function loadCustomer() {
+function kasitteleKurssihaku() {
+    const haku = document.querySelector("#Kurssi-haku");
+    const suodatus = document.querySelector("#Kurssi-suodatus");
+    const ryhmat = document.querySelectorAll(".course-group");
+    const tila = document.querySelector("#kurssi-tila");
 
-    const section = document.querySelector(".course-section");
+    if (!haku || !suodatus) return;
 
-    if (!section) {
-      return;
-    }
+    // Palautetaan aiemmin tallennetut hakuehdot
+    haku.value = localStorage.getItem("ajokaista-haku") || "";
+    suodatus.value = localStorage.getItem("ajokaista-suodatus") || "Kaikki";
 
-    const info = document.createElement("p");
-    info.className = "customer-info";
-    info.textContent = "Ladataan autokoulun tietoja...";
+    function paivitaKurssit() {
+        const hakusana = haku.value.toLowerCase();
+        const valinta = suodatus.value;
+        let naytettavia = 0;
 
-    section.insertBefore(info, section.firstChild);
+        ryhmat.forEach(ryhma => {
+            const teksti = ryhma.textContent.toLowerCase();
+            const oikeaHakusana = teksti.includes(hakusana);
+            const oikeaLuokka =
+                valinta === "Kaikki" || ryhma.id.startsWith(valinta);
 
-    try {
+            ryhma.hidden = !(oikeaHakusana && oikeaLuokka);
 
-      const url = API + "/customer?customer=" + CUSTOMER + "&lang=fi";
+            if (!ryhma.hidden) naytettavia++;
+        });
 
-      const data = await getData(url);
-
-      const customer = data.customer || data.data || data;
-
-      const name = customer.name || customer.customer_name || "";
-      const hours = customer.opening_hours || customer.hours || "";
-
-      info.textContent = name;
-
-      if (hours) {
-        info.textContent += (name ? " – " : "") +
-          "Aukioloajat: " + hours;
-      }
-
-      if (!name && !hours) {
-        info.textContent = "Autokoulun tietoja ei ole saatavilla.";
-      }
-
-    } catch (error) {
-
-      info.textContent =
-        "Autokoulun tietojen lataaminen epäonnistui.";
-
-    }
-  }
-
-
-  // KÄYNNISTETÄÄN TIETOJEN LATAUS
-
-  loadCourses();
-  loadCustomer();
-
-
-  // LOMAKKEEN TARKISTUS
-
-  const form = document.querySelector("#lomake-form");
-  const formStatus = document.querySelector("#lomake-tila");
-
-  if (form) {
-
-    form.addEventListener("submit", function (event) {
-
-      event.preventDefault();
-
-      if (!form.checkValidity()) {
-
-        form.reportValidity();
-
-        if (formStatus) {
-          formStatus.textContent = "Tarkista pakolliset kentät.";
+        if (tila) {
+            tila.textContent = naytettavia
+                ? `Näytetään ${naytettavia} kurssiryhmää.`
+                : "Hakua vastaavia kursseja ei löytynyt.";
         }
 
-        return;
-      }
+        // Tallennetaan hakuehdot
+        localStorage.setItem("ajokaista-haku", haku.value);
+        localStorage.setItem("ajokaista-suodatus", valinta);
+    }
 
-      if (formStatus) {
-        formStatus.textContent =
-          "Tiedot on tarkistettu. Lomaketta ei vielä lähetetä palvelimelle.";
-      }
+    haku.addEventListener("input", paivitaKurssit);
+    suodatus.addEventListener("change", paivitaKurssit);
 
+    paivitaKurssit();
+}
+
+
+// 5. YHTEYDENOTTOLOMAKKEEN TARKISTUS
+
+function kasitteleLomake() {
+    const lomake = document.querySelector("#lomake-form");
+    const tila = document.querySelector("#lomake-tila");
+
+    if (!lomake) return;
+
+    lomake.addEventListener("submit", tapahtuma => {
+        tapahtuma.preventDefault();
+
+        let ensimmainenVirhe = null;
+        const kentat = lomake.querySelectorAll(
+            "input, select, textarea"
+        );
+
+        kentat.forEach(kentta => {
+            if (kentta.type === "submit" || kentta.type === "button") {
+                return;
+            }
+
+            const virheellinen =
+                !kentta.checkValidity() ||
+                (kentta.type === "checkbox" && !kentta.checked);
+
+            let virhe = document.querySelector(
+                `#${kentta.dataset.errorId}`
+            );
+
+            if (!virhe) {
+                virhe = document.createElement("span");
+                virhe.id = `virhe-${kentta.name}`;
+                virhe.className = "field-error";
+                kentta.after(virhe);
+                kentta.dataset.errorId = virhe.id;
+            }
+
+            if (virheellinen) {
+                virhe.textContent = kentta.validationMessage ||
+                    "Tämä kohta pitää täyttää.";
+
+                kentta.setAttribute("aria-invalid", "true");
+                kentta.setAttribute("aria-describedby", virhe.id);
+
+                if (!ensimmainenVirhe) {
+                    ensimmainenVirhe = kentta;
+                }
+            } else {
+                virhe.textContent = "";
+                kentta.removeAttribute("aria-invalid");
+                kentta.removeAttribute("aria-describedby");
+            }
+        });
+
+        // Jos lomakkeessa on virheitä, siirrytään ensimmäiseen
+        if (ensimmainenVirhe) {
+            tila.textContent = "Tarkista lomakkeen virheet.";
+            ensimmainenVirhe.focus();
+            return;
+        }
+
+        // Onnistumisviesti
+        const nimi = lomake.querySelector('[name="nimi"]');
+
+        tila.textContent = nimi
+            ? `Kiitos ${nimi.value}! Lomake on täytetty oikein.`
+            : "Lomake on täytetty oikein.";
     });
-  }
+}
 
-});
+
+// 6. POPOVER-VALIKKO
+
+function kasittelePopover() {
+    const painike = document.querySelector("#popover-button");
+    const valikko = document.querySelector("#course-help-popover");
+
+    if (!painike || !valikko) return;
+
+    // Selain hoitaa avaamisen popovertarget-attribuutin avulla.
+    // Tämä varmistaa toiminnan myös ilman selaimen popover-tukea.
+    if (!("showPopover" in valikko)) {
+        painike.addEventListener("click", () => {
+            valikko.hidden = !valikko.hidden;
+        });
+    }
+}

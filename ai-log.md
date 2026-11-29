@@ -10,5 +10,7 @@ Korjasin useita kohtia missä teksti tai laatikko oli väärässä kohdassa.
 Ulkoasu on täysin Ai ehdottaman. Pientä korjailua väreihin myös.
 
 javascriptiin käytin ai apua, pyysin tiedostojeni perusteella hyvää javascriptiä. Lisäsin tiedoston ja lisäsin jokaiseen html tiedostoon tarvittavat rivit. Tarkastin scriptin ja kävin läpi missä tapahtuu mitäkin ja mikä vaikuttaa mihinkin.
+Javascript tehty hyvin vahvasti ja melkein täysin Ai avulla
 
 käytin ai:n apua kontrastin ja tumman tilan korjaamiseen. Kysyin hyviä vaihtoehtoja väreiksi ja laitoin ne css sisälle. Värit vain lisäsin mitä oli valmiiksi.
+Käytin ain apua css ja javascriptin tiivistämiseen ja yksinkertaistamiseen

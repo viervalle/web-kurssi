@@ -175,7 +175,7 @@ em { color: var(--korostus); font-style: normal; }
 .license-card:hover { box-shadow: var(--shadow); }
 .license-code { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 12px; background: var(--korostus); color: var(--pääväri); font-size: 1.5rem; font-weight: bold; }
 .license-card h3 { margin: 25px 0 8px; }
-.license-card p { color: var(--tumma_teksti); }
+.license-card p { color: var(--teksti); }
 .card-link { margin-top: auto; color: var(--pääväri); font-weight: bold; }
 
 /* Yhteydenottolohko */
@@ -197,7 +197,7 @@ em { color: var(--korostus); font-style: normal; }
 
 /* Sivujen otsikko */
 .page-hero { padding: 65px 0 55px; text-align: center; }
-.page-hero > p:last-child { max-width: 650px; margin: 0 auto; color: var(--tumma_teksti); }
+.page-hero { max-width: 650px; margin: 0 auto; color: var(--tumma_teksti); }
 
 /* Ajokaistasta */
 .about-content {
@@ -208,7 +208,7 @@ em { color: var(--korostus); font-style: normal; }
   gap: 55px;
 }
 
-.about-content p:not(.eyebrow) { color: var(--tumma_teksti); }
+.about-content { color: var(--tumma_teksti); }
 
 /* Yhteystiedot */
 .contact-layout {
@@ -226,8 +226,8 @@ em { color: var(--korostus); font-style: normal; }
 }
 
 .contact-detail { padding: 15px 0; display: grid; gap: 5px; border-top: 1px solid var(--teksti); }
-.contact-detail span { color: var(--tumma_teksti); font-size: .75rem; font-weight: bold; }
-.contact-detail a, .contact-detail strong { color: var(--pääväri); font-size: 1.1rem; text-decoration: none; }
+.contact-detail span { color: var(--teksti); font-size: .75rem; font-weight: bold; }
+.contact-detail a, .contact-detail strong { color: var(--teksti); font-size: 1.1rem; text-decoration: none; }
 .contact-aside { background: var(--tausta); }
 
 /* Kurssihaku ja kurssit */
@@ -277,7 +277,7 @@ em { color: var(--korostus); font-style: normal; }
 
 .course-heading { margin-bottom: 20px; display: flex; align-items: center; gap: 15px; }
 .course-heading h2 { margin: 0 0 5px; font-size: 1.5rem; }
-.course-heading p { margin: 0; color: var(--tumma_teksti); }
+.course-heading p { margin: 0; color: var(--teksti); }
 .small-code { width: 45px; height: 45px; font-size: 1.3rem; }
 
 .course-row {
@@ -290,8 +290,8 @@ em { color: var(--korostus); font-style: normal; }
 }
 
 .course-row > div { display: grid; gap: 5px; }
-.course-date-label { color: var(--tumma_teksti); font-size: .7rem; font-weight: bold; }
-.course-date, .seats { color: var(--pääväri); }
+.course-date-label { color: var(--teksti); font-size: .7rem; font-weight: bold; }
+.course-date, .seats { color: var(--teksti); }
 .api-course { margin-top: 15px; }
 
 /* Ilmoittautumislomake */
@@ -367,100 +367,51 @@ em { color: var(--korostus); font-style: normal; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--korostus); outline-offset: 3px; }
 
-/* DARK MODE */
 
+/* Tumma tila */
 @media (prefers-color-scheme: dark) {
 
-  :root {
-    --pääväri: #e8edf5;
-    --tausta: #182333;
-    --tumma_teksti: #c1ccda;
-    --teksti: #f5efe0;
-    --shadow: 0 18px 45px rgba(0, 0, 0, .3);
-  }
-  body {
-    background: var(--tausta);
-    color: var(--pääväri);
-  }
-  h1, h2, h3 {
-    color: var(--pääväri);
-  }
-  .hero-lead,
-  .hero-note,
-  .page-hero > p:last-child,
-  .about-content p:not(.eyebrow) {
-    color: var(--tumma_teksti);
-  }
-  .license-card,
-  .contact-card,
-  .course-group {
-    background: #243348;
-    border-color: #40516a;
-  }
-  .license-card p,
-  .course-heading p,
-  .contact-detail span {
-    color: var(--tumma_teksti);
-  }
-  .card-link,
-  .contact-detail a,
-  .contact-detail strong {
-    color: var(--pääväri);
-  }
-  .contact-aside,
-  #lomake {
-    background: #243348;
-    border-color: #40516a;
-  }
-  #lomake-form label {
-    color: var(--pääväri);
-  }
-  .course-tools input,
-  .course-tools select,
-  #lomake-form input,
-  #lomake-form select,
-  #lomake-form textarea {
-    background: #182333;
-    color: #f5efe0;
-    border-color: #687b94;
-  }
-  .course-row {
-    border-color: #40516a;
-  }
-  .course-date,
-  .seats {
-    color: var(--pääväri);
-  }
-  .notice {
-    background: #493b24;
-    border-color: #8c6b32;
-  }
-  .notice p {
-    color: #f5e5c4;
-  }
-  .hero-art {
-    background: #35465b;
-  }
-  .road-back {
-    background: #8795a5;
-  }
-  .road-front {
-    background: #182333;
-  }
-  .site-header,
-  .site-footer,
-  .band {
-    background: #101a28;
-  }
-  .button-light {
-    background: #e8edf5;
-    color: #182333;
-  }
-  .button-dark {
-    background: #e8edf5;
-    color: #182333;
-  }
+    body {
+        background-color: rgb(27, 43, 58);
+        color: rgb(244, 239, 229);
+    }
+
+    h1, h2, h3, p, label, .eyebrow, .band {
+        color: rgb(244, 239, 229);
+    }
+
+    .license-card,
+    .contact-card,
+    .contact-aside,
+    .course-group,
+    .course-row {
+        background-color: #293852;
+        color: rgb(244, 239, 229);
+    }
+
+    #lomake-form input,
+    #lomake-form select,
+    #lomake-form textarea {
+        background-color: #293852;
+        color: rgb(100, 98, 94);
+        border-color: #687582;
+    }
+
+    .hero-lead,
+    .hero-note,
+    .section-heading > p,
+    .contact-aside p {
+        color: #c5ccda;
+    }
+
+    .site-header,
+    .site-footer {
+        background-color: #111e2b;
+        color: rgb(244, 239, 229);
+    }
 }
+
+
 
 
 /* Lomakkeen ja saavutettavuuden lisatyylit */

@@ -381,7 +381,7 @@ em { color: var(--korostus); font-style: normal; }
         color: rgb(244, 239, 229);
     }
 
-    h1, h2, h3, p, label, .eyebrow, .band, .license-code p, .small-code p, .contact-detail a, .contact-detail span, .contact-detail strong {
+    h1, h2, h3, p, label, .eyebrow, .band, .course-heading p, .contact-detail a, .contact-detail span, .contact-detail strong, span.course-date-label, strong.course-date, strong.seats, span.card-link {
         color: rgb(244, 239, 229);
     }
 

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://KAYTTAJA.github.io/REPO/sitemap.xml
+Sitemap: https://viervalle.github.io/web-kurssi/sitemap.xml

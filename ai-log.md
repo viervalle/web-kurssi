@@ -14,3 +14,6 @@ Javascript tehty hyvin vahvasti ja melkein täysin Ai avulla
 
 käytin ai:n apua kontrastin ja tumman tilan korjaamiseen. Kysyin hyviä vaihtoehtoja väreiksi ja laitoin ne css sisälle. Värit vain lisäsin mitä oli valmiiksi.
 Käytin ain apua css ja javascriptin tiivistämiseen ja yksinkertaistamiseen
+
+Aika ei yksinkertaisesti riitä kaiken muokkaamiseen ja tekemiseen, joten Ai ollut vahvasti mukana.
+Aloittavalle koodaajalle tämä tehtävän laajuus ja deadlinet kaiken muun ohella on todella haastava.

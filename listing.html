@@ -3,20 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Autokoulu Ajokaista Alajärvellä – B-, A- ja T-ajokorttikurssit.">
-  <title>Kurssit | Autokoulu Ajokaista</title>
+  <title>Alkavat kurssit | Autokoulu Ajokaista</title>
+  <meta name="description" content="Katso Autokoulu Ajokaistan alkavat B-, A- ja T-ajokorttikurssit Alajärvellä sekä kurssien alkamisajat ja vapaat paikat.">
+  <meta name="theme-color" content="#1e2b42">
+  <link rel="canonical" href="https://KAYTTAJA.github.io/REPO/listing.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fi_FI">
+  <meta property="og:site_name" content="Autokoulu Ajokaista">
+  <meta property="og:title" content="Alkavat kurssit | Autokoulu Ajokaista">
+  <meta property="og:description" content="Katso Autokoulu Ajokaistan alkavat B-, A- ja T-ajokorttikurssit Alajärvellä sekä kurssien alkamisajat ja vapaat paikat.">
+  <meta property="og:url" content="https://KAYTTAJA.github.io/REPO/listing.html">
+  <meta property="og:image" content="https://KAYTTAJA.github.io/REPO/og-image.png">
+  <meta property="og:image:alt" content="Autokoulu Ajokaista, Alajärvi">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="index.html" aria-label="Autokoulu Ajokaista, etusivu">
-      <span class="brand__mark">A</span>
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">A</span>
       <span class="brand__text">AJOKAISTA</span>
       <small>Autokoulu | Alajärvi</small>
     </a>
-    <button class="menu-toggle" aria-label="Avaa valikko" aria-expanded="false" aria-controls="site-navigation"></button>
-    <nav id="site-navigation" class="site-nav">
+    <button class="menu-toggle" type="button" aria-label="Avaa valikko" aria-expanded="false" aria-controls="site-navigation">
+      <span class="menu-toggle__bar"></span>
+      <span class="menu-toggle__bar"></span>
+      <span class="menu-toggle__bar"></span>
+    </button>
+    <nav id="site-navigation" class="site-nav" aria-label="Päävalikko">
       <a href="index.html">Etusivu</a>
       <a href="listing.html" aria-current="page">Kurssit</a>
       <a href="about.html">Ajokaistasta</a>
@@ -52,7 +68,12 @@
     </section>
 
     <section id="kurssit" class="section-wrap course-section">
-      <p id="kurssi-tila" role="status" aria-live="polite">Kurssit näkyvät tässä.</p>
+      <p id="kurssi-tila" role="status" aria-live="polite"></p>
+      <noscript><p>JavaScript on pois päältä, joten alla näkyvät vain kurssien perustiedot. Ajantasaiset alkamispäivät saat <a href="contact.html">yhteystiedoista</a>.</p></noscript>
+      <div class="notice" id="kurssi-varasisalto" hidden>
+        <span class="notice-icon">!</span>
+        <p>Kurssien tietoja ei saatu haettua juuri nyt. Alla ovat kurssien perustiedot, ja ajantasaiset alkamispäivät saat <a href="contact.html">yhteystiedoista</a>.</p>
+      </div>
       <div class="notice">
         <span class="notice-icon">i</span>
         <p><strong>Huomio:</strong> Kurssit julkaistaan myöhemmin.</p>
@@ -93,6 +114,7 @@
           <a class="button button-dark" href="contact.html">Kysy kurssista</a>
         </article>
       </div>
+      <button type="button" id="lisaa-kursseja" class="button button-dark" hidden>Näytä lisää kursseja</button>
     </section>
 
     <section class="band">
@@ -102,10 +124,10 @@
   </main>
 
   <footer class="site-footer">
-    <a class="brand brand-footer" href="index.html"><span class="brand-mark">A</span><span>AJOKAISTA<small>AUTOKOULU · ALAJÄRVI</small></span></a>
+    <a class="brand brand-footer" href="index.html"><span class="brand-mark" aria-hidden="true">A</span><span>AJOKAISTA<small>AUTOKOULU · ALAJÄRVI</small></span></a>
     <p>Oma kaista. Oma suunta. Ei väistetä.</p>
     <div class="footer-links"><a href="listing.html">Kurssit</a><a href="about.html">Ajokaistasta</a><a href="contact.html">Yhteystiedot</a></div>
-    <small>© <span data-year=""></span> Autokoulu Ajokaista</small>
+    <small>© <span data-year="">2026</span> Autokoulu Ajokaista</small>
   </footer>
 </body>
 </html>

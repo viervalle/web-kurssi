@@ -6,8 +6,12 @@ const CUSTOMER = 9;
 // Lopullisessa versiossa tämän pitää olla null, jolloin limit-parametria ei lähetetä.
 const TESTI_LIMIT = null;
 
+// Kerrotaan CSS:lle, että JavaScript toimii (ilman JS:ää valikko ja sisältö näkyvät aina)
+document.documentElement.classList.add("js");
+
 // Odotetaan, että HTML-sivu on latautunut
 document.addEventListener("DOMContentLoaded", () => {
+    kasitteleValikko();
     taytaVuosi();
     lataaKurssit();
     lataaAsiakastiedot();
@@ -30,6 +34,37 @@ function rakennaOsoite(polku, parametrit = {}) {
     });
 
     return url;
+}
+
+// Mobiilivalikon avaus ja sulkeminen
+function kasitteleValikko() {
+    const painike = document.querySelector(".menu-toggle");
+    const valikko = document.querySelector("#site-navigation");
+
+    if (!painike || !valikko) return;
+
+    function aseta(auki) {
+        valikko.classList.toggle("is-open", auki);
+        painike.setAttribute("aria-expanded", String(auki));
+        painike.setAttribute("aria-label", auki ? "Sulje valikko" : "Avaa valikko");
+    }
+
+    painike.addEventListener("click", () => {
+        aseta(!valikko.classList.contains("is-open"));
+    });
+
+    document.addEventListener("keydown", tapahtuma => {
+        if (tapahtuma.key === "Escape" && valikko.classList.contains("is-open")) {
+            aseta(false);
+            painike.focus();
+        }
+    });
+}
+
+// Varasisältö: näytetään, jos kursseja ei saatu haettua
+function naytaVarasisalto(nayta) {
+    const laatikko = document.querySelector("#kurssi-varasisalto");
+    if (laatikko) laatikko.hidden = !nayta;
 }
 
 function taytaVuosi() {
@@ -174,6 +209,8 @@ async function lataaKurssit() {
         // Painike näkyy vain, jos lisää kursseja on
         if (painike) painike.hidden = !seuraavaKursori;
 
+        naytaVarasisalto(ladattuYhteensa === 0);
+
         if (ladattuYhteensa === 0) {
             asetaKurssiTila("Kursseja ei löytynyt.");
         } else if (paivitaHaku) {
@@ -185,6 +222,7 @@ async function lataaKurssit() {
     } catch (virhe) {
         latausVirhe = true;
         asetaKurssiTila(virhe.message);
+        naytaVarasisalto(ladattuYhteensa === 0);
     } finally {
         latausKaynnissa = false;
         if (painike) painike.disabled = false;

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://KAYTTAJA.github.io/REPO/sitemap.xml

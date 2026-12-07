@@ -4,12 +4,14 @@
   --pääväri: #1e2b42;
   --tausta: #f8ead3;
   --korostus: #f2b544;
-  --tumma_teksti: #435a72;
+  --tumma_teksti: #394e66;
+  --korostus-teksti: #6b4400;
   --teksti: #f5efe0;
-  --virhe: #18b902;
+  --virhe: #0b6b00;
   --shadow: 0 18px 45px rgba(12, 27, 43, .10);
   --radius: 18px;
   --content: 1160px;
+  --fontti: Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -18,7 +20,7 @@ body {
   margin: 0;
   color: var(--pääväri);
   background: var(--tausta);
-  font-family: Arial, sans-serif;
+  font-family: var(--fontti);
   line-height: 1.6;
 }
 
@@ -120,13 +122,14 @@ h1 { font-size: clamp(2.4rem, 6vw, 4.5rem); }
 h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); }
 
 .eyebrow {
-  color: var(--korostus);
+  color: var(--korostus-teksti);
   font-size: .75rem;
   font-weight: bold;
   letter-spacing: .12em;
 }
 
-em { color: var(--korostus); font-style: normal; }
+em { color: var(--korostus-teksti); font-style: normal; }
+.band em, .site-header em, .site-footer em { color: var(--korostus); }
 
 .button {
   display: inline-block;
@@ -142,6 +145,8 @@ em { color: var(--korostus); font-style: normal; }
 .button-light { background: var(--tausta); color: var(--pääväri); }
 .button-amber { background: var(--korostus); color: var(--pääväri); }
 .button:hover { opacity: .85; }
+.text-link { color: var(--pääväri); font-weight: bold; }
+#lisaa-kursseja { margin-top: 10px; }
 
 /* Etusivu */
 .hero {
@@ -376,12 +381,22 @@ em { color: var(--korostus); font-style: normal; }
 /* Tumma tila */
 @media (prefers-color-scheme: dark) {
 
+    :root {
+        --korostus-teksti: #f2b544;
+        --tumma_teksti: #c5ccda;
+    }
+
+    .button-amber { background: var(--korostus); color: #1e2b42; }
+    .button-dark { background: #111e2b; color: rgb(244, 239, 229); }
+    .button-light { background: #f8ead3; color: #1e2b42; }
+    .text-link { color: var(--korostus); }
+
     body {
         background-color: rgb(27, 43, 58);
         color: rgb(244, 239, 229);
     }
 
-    h1, h2, h3, p, label, .eyebrow, .band, .course-heading p, .contact-detail a, .contact-detail span, .contact-detail strong, span.course-date-label, strong.course-date, strong.seats, span.card-link {
+    h1, h2, h3, p, label, .band, .course-heading p, .contact-detail a, .contact-detail span, .contact-detail strong, span.course-date-label, strong.course-date, strong.seats, span.card-link {
         color: rgb(244, 239, 229);
     }
 
@@ -399,8 +414,13 @@ em { color: var(--korostus); font-style: normal; }
     #lomake-form select,
     #lomake-form textarea {
         background-color: #293852;
-        color: rgb(100, 98, 94);
+        color: rgb(244, 239, 229);
         border-color: #687582;
+    }
+
+    #lomake-form input::placeholder,
+    #lomake-form textarea::placeholder {
+        color: #c5ccda;
     }
 
     .hero-lead,

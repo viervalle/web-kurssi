@@ -513,3 +513,34 @@ em { color: var(--korostus-teksti); font-style: normal; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Etusivun uutiset */
+.news-section { padding: 0 0 60px; }
+#news-status { min-height: 1.5em; margin: 5px 0 15px; }
+.news-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+.news-item {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid var(--tumma_teksti);
+  border-radius: var(--radius);
+  background: var(--tausta);
+}
+
+.news-item h3 { margin: 0; font-size: 1.25rem; }
+.news-item p { margin: 0; color: var(--tumma_teksti); }
+.news-date { color: var(--tumma_teksti); font-size: .8rem; font-weight: bold; }
+.news-item .button { margin-top: auto; align-self: flex-start; }
+
+/* Luettu uutinen himmeämpänä (teksti pysyy silti luettavana) */
+.news-item.is-read { opacity: .75; }
+
+@media (max-width: 760px) {
+  .news-list { grid-template-columns: 1fr; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .news-item { background-color: #293852; }
+}

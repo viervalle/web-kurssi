@@ -18,6 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
     kasitteleKurssihaku();
     kasitteleLomake();
     kasittelePopover();
+    naytaUutiset();
 });
 
 
@@ -440,4 +441,202 @@ function kasittelePopover() {
             valikko.hidden = !valikko.hidden;
         });
     }
+}
+
+
+// 7. ETUSIVUN UUTISET (kolme tuoreinta, luetuksi merkintä)
+
+const UUTISIA_NAYTETAAN = 3;
+const LUETUT_AVAIN = "ajokaista-luetut-uutiset";
+const MAX_UUTISSIVUT = 10;   // suojaraja sivutukselle
+
+
+// 1. PÄIVÄMÄÄRÄ: 2026-12-07 -> 7.12.2026
+
+function muotoilePaiva(arvo) {
+    const teksti = String(arvo ?? "").trim();
+    if (!teksti) return null;
+
+    const osat = /^(\d{4})-(\d{2})-(\d{2})/.exec(teksti);
+
+    if (osat) {
+        return {
+            teksti: `${Number(osat[3])}.${Number(osat[2])}.${osat[1]}`,
+            iso: `${osat[1]}-${osat[2]}-${osat[3]}`
+        };
+    }
+
+    // Tuntematon muoto näytetään sellaisenaan
+    return { teksti, iso: null };
+}
+
+
+// 2. LUETUT UUTISET (localStorage)
+
+function lueLuetut() {
+    try {
+        const tallennettu = JSON.parse(localStorage.getItem(LUETUT_AVAIN));
+        return new Set(Array.isArray(tallennettu) ? tallennettu : []);
+    } catch {
+        return new Set();
+    }
+}
+
+function tallennaLuetut(luetut) {
+    try {
+        localStorage.setItem(LUETUT_AVAIN, JSON.stringify([...luetut]));
+    } catch {
+        // Tallennus ei onnistu (esim. yksityinen selaus): merkintä pysyy vain sivun auki ollessa
+    }
+}
+
+
+// 3. UUTISTEN HAKU
+
+// Hakee kaikki uutissivut (API antaa listat osissa) ja palauttaa tuoreimmat ensin
+async function haeUutiset(ilmoita) {
+    const kaikki = [];
+    let kursori = null;
+
+    for (let sivu = 0; sivu < MAX_UUTISSIVUT; sivu++) {
+        const osoite = rakennaOsoite("news", {
+            customer: CUSTOMER,
+            lang: "fi",
+            cursor: kursori
+        });
+
+        const data = await haeData(osoite, ilmoita);
+
+        const lista = Array.isArray(data)
+            ? data
+            : data.news || data.items || data.data || [];
+
+        if (Array.isArray(lista)) kaikki.push(...lista);
+
+        const seuraava = Array.isArray(data) ? null : data.next;
+        if (!seuraava || String(seuraava) === kursori) break;
+        kursori = String(seuraava);
+    }
+
+    return kaikki
+        .filter(uutinen => uutinen && typeof uutinen === "object")
+        .map(muodostaUutinen)
+        .filter(uutinen => uutinen.otsikko || uutinen.teksti)
+        .sort((a, b) => (b.paiva?.iso || "").localeCompare(a.paiva?.iso || ""))
+        .slice(0, UUTISIA_NAYTETAAN);
+}
+
+// Yhtenäistää kentät ja kestää puuttuvat arvot
+function muodostaUutinen(uutinen) {
+    const otsikko = uutinen.title ?? uutinen.headline ?? uutinen.heading ?? uutinen.name ?? "";
+    const teksti = uutinen.text ?? uutinen.body ?? uutinen.content ?? uutinen.summary ?? uutinen.description ?? "";
+    const paiva = muotoilePaiva(
+        uutinen.date ?? uutinen.published ?? uutinen.published_at ?? uutinen.created_at ?? uutinen.created
+    );
+
+    return {
+        avain: String(uutinen.id ?? `${paiva?.iso ?? ""}|${otsikko}`),
+        otsikko: String(otsikko),
+        teksti: String(teksti),
+        paiva
+    };
+}
+
+
+// 4. NÄYTTÖ
+
+function naytaUutiset() {
+    const alue = document.querySelector("#news");
+    if (!alue) return;
+
+    const lista = alue.querySelector("#news-list");
+    const tila = alue.querySelector("#news-status");
+
+    const luetut = lueLuetut();
+    let uutiset = [];
+
+    function paivitaTila() {
+        if (!uutiset.length) return;
+
+        const lukemattomia = uutiset.filter(u => !luetut.has(u.avain)).length;
+
+        tila.textContent =
+            `Näytetään ${uutiset.length} tuoreinta uutista, ` +
+            `${lukemattomia} lukematonta.`;
+    }
+
+    // textContent -> &-merkki ja muut merkit näkyvät sellaisenaan
+    function luoKortti(uutinen) {
+        const kortti = document.createElement("article");
+        kortti.className = "news-item";
+        kortti.dataset.id = uutinen.avain;
+
+        if (uutinen.paiva) {
+            const aika = document.createElement("time");
+            aika.className = "news-date";
+            aika.textContent = uutinen.paiva.teksti;
+            if (uutinen.paiva.iso) aika.dateTime = uutinen.paiva.iso;
+            kortti.append(aika);
+        }
+
+        const otsikko = document.createElement("h3");
+        otsikko.textContent = uutinen.otsikko || "Uutinen";
+        kortti.append(otsikko);
+
+        if (uutinen.teksti) {
+            const teksti = document.createElement("p");
+            teksti.textContent = uutinen.teksti;
+            kortti.append(teksti);
+        }
+
+        const painike = document.createElement("button");
+        painike.type = "button";
+        painike.className = "button button-dark";
+        kortti.append(painike);
+
+        function paivitaKortti() {
+            const luettu = luetut.has(uutinen.avain);
+
+            kortti.classList.toggle("is-read", luettu);
+            kortti.dataset.read = String(luettu);
+            painike.dataset.read = String(luettu);
+            painike.textContent = luettu
+                ? "Merkitse lukemattomaksi"
+                : "Merkitse luetuksi";
+        }
+
+        painike.addEventListener("click", () => {
+            if (luetut.has(uutinen.avain)) {
+                luetut.delete(uutinen.avain);
+            } else {
+                luetut.add(uutinen.avain);
+            }
+
+            tallennaLuetut(luetut);
+            paivitaKortti();
+            paivitaTila();
+        });
+
+        paivitaKortti();
+        return kortti;
+    }
+
+    tila.textContent = "Ladataan uutisia...";
+
+    haeUutiset(teksti => { tila.textContent = teksti; })
+        .then(haetut => {
+            uutiset = haetut;
+
+            if (!uutiset.length) {
+                tila.textContent = "Uutisia ei ole juuri nyt.";
+                return;
+            }
+
+            lista.replaceChildren(...uutiset.map(luoKortti));
+            paivitaTila();
+        })
+        .catch(() => {
+            // Uutispalvelun virhe ei saa vaikuttaa muuhun sivuun
+            tila.textContent = "Uutisia ei saatu haettua juuri nyt. Yritä myöhemmin uudelleen.";
+        });
 }

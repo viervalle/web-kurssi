@@ -517,7 +517,7 @@ em { color: var(--korostus-teksti); font-style: normal; }
 /* Etusivun uutiset */
 .news-section { padding: 0 0 60px; }
 #news-status { min-height: 1.5em; margin: 5px 0 15px; }
-.news-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.news-list { display: grid; grid-template-columns: 1fr; gap: 18px; }
 
 .news-item {
   padding: 22px;

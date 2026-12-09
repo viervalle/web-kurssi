@@ -19,3 +19,4 @@ Aika ei yksinkertaisesti riitä kaiken muokkaamiseen ja tekemiseen, joten Ai oll
 Aloittavalle koodaajalle tämä tehtävän laajuus ja deadlinet kaiken muun ohella on haastava.
 
 Live tehtävän Ai käytettiin javascriptin tekoon sekä css auttamisessa, sekä html. Javascrip on vaikea minulle joten ai apua tarvitsee siihen paljon. html ja css onnistuu mutta niissä saattaa mennä hetki.
+Pyrin kuitenkin lisäämään koodiin kommentteja mitkä auttaisivat jatkossa oppimaan että mikä menisi minnekkin

@@ -16,4 +16,6 @@ käytin ai:n apua kontrastin ja tumman tilan korjaamiseen. Kysyin hyviä vaihtoe
 Käytin ain apua css ja javascriptin tiivistämiseen ja yksinkertaistamiseen
 
 Aika ei yksinkertaisesti riitä kaiken muokkaamiseen ja tekemiseen, joten Ai ollut vahvasti mukana.
-Aloittavalle koodaajalle tämä tehtävän laajuus ja deadlinet kaiken muun ohella on todella haastava.
+Aloittavalle koodaajalle tämä tehtävän laajuus ja deadlinet kaiken muun ohella on haastava.
+
+Live tehtävän Ai käytettiin javascriptin tekoon sekä css auttamisessa, sekä html. Javascrip on vaikea minulle joten ai apua tarvitsee siihen paljon. html ja css onnistuu mutta niissä saattaa mennä hetki.

@@ -528,7 +528,7 @@ em { color: var(--korostus-teksti); font-style: normal; }
   border-radius: var(--radius);
   background: var(--tausta);
 }
-
+.news-item em {color: var(--korostus)}
 .news-item h3 { margin: 0; font-size: 1.25rem; }
 .news-item p { margin: 0; color: var(--tumma_teksti); }
 .news-date { color: var(--tumma_teksti); font-size: .8rem; font-weight: bold; }
